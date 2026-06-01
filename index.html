@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emir Gizem</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+height:100vh;
+overflow:hidden;
+background: radial-gradient(circle at top,#ffd1dc,#ff9eb5,#ff6f91);
+}
+
+/* ===== OVERLAY ===== */
+#overlay{
+position:fixed;
+inset:0;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+background:rgba(255,255,255,0.08);
+backdrop-filter: blur(22px);
+z-index:100;
+}
+
+#title{
+font-size:18px;
+letter-spacing:4px;
+color:white;
+opacity:0.8;
+margin-bottom:15px;
+}
+
+#bigText{
+font-size:34px;
+font-weight:900;
+letter-spacing:6px;
+color:white;
+text-shadow:
+0 0 5px #fff,
+0 0 10px #ff7aa2,
+0 0 20px #ff4d6d,
+0 0 40px #ff4d6d;
+animation:blink 1.6s infinite;
+margin-bottom:20px;
+}
+
+@keyframes blink{
+0%,100%{opacity:1;}
+50%{opacity:0.5;}
+}
+
+#heartBtn{
+font-size:75px;
+cursor:pointer;
+animation:pulse 1.8s infinite;
+text-shadow:0 0 20px rgba(255,255,255,0.6);
+}
+
+@keyframes pulse{
+0%{transform:scale(1);}
+50%{transform:scale(1.15);}
+100%{transform:scale(1);}
+}
+
+#hint{
+margin-top:15px;
+font-size:14px;
+letter-spacing:3px;
+color:white;
+opacity:0.7;
+}
+
+/* ===== MAIN ===== */
+#mainCard{
+display:none;
+height:100vh;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+color:white;
+text-align:center;
+animation:fadeIn 1s ease;
+}
+
+@keyframes fadeIn{
+from{opacity:0;transform:translateY(20px)}
+to{opacity:1;transform:translateY(0)}
+}
+
+h1{
+font-size:32px;
+letter-spacing:3px;
+margin-bottom:25px;
+text-shadow:0 0 10px rgba(255,255,255,0.4);
+}
+
+/* TIMER */
+.timer{
+display:flex;
+gap:12px;
+}
+
+.box{
+background:rgba(255,255,255,0.15);
+backdrop-filter: blur(12px);
+border:1px solid rgba(255,255,255,0.25);
+padding:15px;
+border-radius:16px;
+min-width:70px;
+text-align:center;
+}
+
+.num{font-size:20px;font-weight:bold;}
+.lab{font-size:12px;opacity:0.8;}
+
+/* MUSIC BUTTON */
+#musicBtn{
+position:fixed;
+bottom:20px;
+right:20px;
+
+width:55px;
+height:55px;
+border-radius:50%;
+
+display:flex;
+justify-content:center;
+align-items:center;
+
+background:rgba(255,255,255,0.25);
+backdrop-filter: blur(12px);
+border:1px solid rgba(255,255,255,0.4);
+cursor:pointer;
+font-size:22px;
+transition:0.3s;
+}
+
+#musicBtn:hover{
+transform:scale(1.1);
+}
+
+/* CANVAS */
+canvas{
+position:fixed;
+inset:0;
+z-index:-1;
+}
+
+/* 🤍 CLICK HEART */
+.click-heart{
+position:fixed;
+font-size:18px;
+pointer-events:none;
+animation: floatUp 1.2s ease-out forwards;
+z-index:999;
+}
+
+@keyframes floatUp{
+0%{opacity:1;transform:translateY(0) scale(1);}
+100%{opacity:0;transform:translateY(-80px) scale(1.8);}
+}
+
+/* ✨ sparkle */
+.spark{
+position:fixed;
+width:6px;
+height:6px;
+background:white;
+border-radius:50%;
+pointer-events:none;
+animation:spark 0.6s ease-out forwards;
+z-index:999;
+}
+
+@keyframes spark{
+0%{transform:scale(1);opacity:1;}
+100%{transform:scale(3);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- OVERLAY -->
+<div id="overlay">
+<div id="title">EMİR GİZEM 💖</div>
+<div id="bigText">BURAYA TIKLA</div>
+<div id="heartBtn">💖</div>
+<div id="hint">kalbe tıkla</div>
+</div>
+
+<!-- MAIN -->
+<div id="mainCard">
+<h1>EMİR GİZEM 💖</h1>
+
+<div class="timer">
+<div class="box"><div class="num" id="d">0</div><div class="lab">Gün</div></div>
+<div class="box"><div class="num" id="h">0</div><div class="lab">Saat</div></div>
+<div class="box"><div class="num" id="m">0</div><div class="lab">Dk</div></div>
+<div class="box"><div class="num" id="s">0</div><div class="lab">Sn</div></div>
+</div>
+
+<p style="margin-top:20px;opacity:0.7;letter-spacing:3px;">
+İYİ Kİ VARSIN 💕
+</p>
+</div>
+
+<!-- MUSIC -->
+<div id="musicBtn">🎵</div>
+<audio id="music" loop src="ask.mp3"></audio>
+
+<canvas></canvas>
+
+<script>
+
+const overlay=document.getElementById("overlay");
+const main=document.getElementById("mainCard");
+const music=document.getElementById("music");
+
+/* ENTRY */
+document.getElementById("heartBtn").onclick=()=>{
+overlay.style.opacity="0";
+
+setTimeout(()=>{
+overlay.style.display="none";
+main.style.display="flex";
+
+/* MUSIC AUTO */
+music.volume=0;
+music.play();
+
+let v=0;
+let fade=setInterval(()=>{
+if(v<0.8){v+=0.05;music.volume=v;}
+else clearInterval(fade);
+},120);
+
+},900);
+};
+
+/* TIMER */
+const start=new Date("2026-05-31T00:00:00");
+
+function update(){
+const now=new Date();
+const diff=now-start;
+
+document.getElementById("d").innerText=Math.floor(diff/86400000);
+document.getElementById("h").innerText=Math.floor(diff/3600000)%24;
+document.getElementById("m").innerText=Math.floor(diff/60000)%60;
+document.getElementById("s").innerText=Math.floor(diff/1000)%60;
+}
+setInterval(update,1000);
+update();
+
+/* MUSIC BTN */
+document.getElementById("musicBtn").onclick=()=>{
+if(music.paused){
+music.play();
+document.getElementById("musicBtn").innerText="🎶";
+}else{
+music.pause();
+document.getElementById("musicBtn").innerText="🎵";
+}
+};
+
+/* ===== FALLING HEARTS ===== */
+const canvas=document.querySelector("canvas");
+const ctx=canvas.getContext("2d");
+
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+class Heart{
+constructor(){
+this.x=Math.random()*canvas.width;
+this.y=Math.random()*-canvas.height;
+this.size=Math.random()*16+6;
+this.speed=Math.random()*2+1;
+this.opacity=Math.random()*0.6+0.3;
+}
+draw(){
+ctx.globalAlpha=this.opacity;
+ctx.font=this.size+"px Arial";
+ctx.fillText("💖",this.x,this.y);
+this.y+=this.speed;
+
+if(this.y>canvas.height){
+this.y=-20;
+this.x=Math.random()*canvas.width;
+}
+}
+}
+
+let hearts=[];
+for(let i=0;i<70;i++) hearts.push(new Heart());
+
+function animate(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+hearts.forEach(h=>h.draw());
+requestAnimationFrame(animate);
+}
+animate();
+
+/* ===== CLICK EFFECTS ===== */
+document.addEventListener("click",(e)=>{
+
+if(overlay.style.display !== "none") return;
+
+/* 🤍 heart */
+const heart=document.createElement("div");
+heart.className="click-heart";
+heart.innerText="🤍";
+heart.style.left=e.clientX+"px";
+heart.style.top=e.clientY+"px";
+document.body.appendChild(heart);
+setTimeout(()=>heart.remove(),1200);
+
+/* ✨ sparkles */
+for(let i=0;i<6;i++){
+const s=document.createElement("div");
+s.className="spark";
+s.style.left=(e.clientX + (Math.random()*20-10))+"px";
+s.style.top=(e.clientY + (Math.random()*20-10))+"px";
+document.body.appendChild(s);
+setTimeout(()=>s.remove(),600);
+}
+
+});
+
+</script>
+
+</body>
+</html>
